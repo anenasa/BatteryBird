@@ -57,7 +57,6 @@ open class BluetoothDevicesRepositoryImpl(
 
     internal suspend fun updateBatteryLevel(context: Context, device: BluetoothDeviceModel, updateNotifications: Boolean): Int? = withContext(Dispatchers.IO) {
         val newBatteryLevelIfDeviceConnected = bluetooth.getBatteryLevel(context, device)
-        val cachedBatteryLevel = device.batteryLevel?.toInt()
 
         val lastTimeConnected = if (newBatteryLevelIfDeviceConnected == null) null else now()
 
@@ -70,14 +69,13 @@ open class BluetoothDevicesRepositoryImpl(
             // * Run app in android studio
             // * Connect device with low battery
             // * Re-run app in android studio. The app restarts with no notifications shown. This function tries to re-show the notifications.
-            val batteryLevel: Int? = newBatteryLevelIfDeviceConnected ?: cachedBatteryLevel
 
-            if (batteryLevel != null && batteryLevel <= device.notificationBatteryLevelOrDefault) { // repository sets default notification battery level
+            if (newBatteryLevelIfDeviceConnected != null && newBatteryLevelIfDeviceConnected <= device.notificationBatteryLevelOrDefault) { // repository sets default notification battery level
                 // To avoid annoying the user, there is an ignore action button added to notification. If pressed, we do not show the notification again
                 // until th device charges again. Check if we should ignore showing the notification.
                 if (!keyValueStorage.isLowBatteryAlertIgnoredForDevice(device)) {
                     notifications.apply {
-                        show(getBatteryLowNotification(context, device))
+                        show(getBatteryLowNotification(context, device, newBatteryLevelIfDeviceConnected))
                     }
                 }
             } else {

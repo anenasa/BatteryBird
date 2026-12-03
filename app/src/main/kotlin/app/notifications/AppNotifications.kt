@@ -19,10 +19,10 @@ val DiGraph.notifications: AppNotifications
 
 class AppNotifications(private val androidNotifications: AndroidNotifications) {
 
-    fun getBatteryLowNotification(context: Context, device: BluetoothDeviceModel): Notification {
+    fun getBatteryLowNotification(context: Context, device: BluetoothDeviceModel, batteryLevel: Int): Notification {
         val notificationBuilder = getNotificationBuilder(context, AndroidNotifications.Channels.LowBattery).apply {
             setContentTitle("${device.name} needs charged")
-            setContentText("Battery level ${device.batteryLevel}%")
+            setContentText("Battery level ${batteryLevel}%")
             setOngoing(true) // do not allow swiping away to accidentally swipe it. instead, we add a button to dismiss it.
             setOnlyAlertOnce(true) // only play sound once. if notification gets updated later, update content but no alert
             setGroup(AndroidNotifications.Groups.LowBatteryDevices.name)
@@ -44,7 +44,7 @@ class AppNotifications(private val androidNotifications: AndroidNotifications) {
     }
 
     fun dismissBatteryLowNotification(context: Context, device: BluetoothDeviceModel) {
-        getBatteryLowNotification(context, device).let { androidNotifications.cancel(it.id, it.tag) }
+        getBatteryLowNotification(context, device, 0).let { androidNotifications.cancel(it.id, it.tag) }
     }
 
     @Suppress("DEPRECATION") // use deprecated version if SDK version doesn't support channel id

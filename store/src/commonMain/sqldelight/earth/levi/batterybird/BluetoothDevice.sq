@@ -28,7 +28,7 @@ INSERT INTO BluetoothDeviceModel (hardwareAddress, name, batteryLevel, isConnect
 VALUES (:hardwareAddress, :name, :batteryLevel, :isConnected, :lastTimeConnected)
 ON CONFLICT(hardwareAddress) DO UPDATE SET
     isConnected = :isConnected,
-    batteryLevel = COALESCE(:batteryLevel, batteryLevel),
+    batteryLevel = :batteryLevel,
     lastTimeConnected = COALESCE(:lastTimeConnected, lastTimeConnected);
 
 updateNotificationBatteryLevel:
